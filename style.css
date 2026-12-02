@@ -1311,6 +1311,23 @@ body[data-theme="photo-sea"]    { --accent: #0ea5e9; --accent-2: #6366f1; --acce
   .ag-run-row .primary-btn { width: 100%; }
 }
 
+/* ========= 小云 · 工具调用模式 ========= */
+.ai-head-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.xw-mode-hint { font-size: 11.5px; color: var(--muted); padding: 6px 14px 0; line-height: 1.5; }
+.xw-tool-msg { line-height: 1.6; }
+.xw-tool-title { font-weight: 500; }
+.xw-tool-detail { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.xw-tool-result { margin: 4px 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+.xw-tool-result summary { cursor: pointer; list-style: none; font-size: 12px; }
+.xw-tool-result summary::-webkit-details-marker { display: none; }
+.xw-res-preview { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xw-tool-result pre { white-space: pre-wrap; word-break: break-word; font-size: 11.5px; max-height: 180px; overflow-y: auto; margin: 6px 0 0; color: var(--ink); }
+.xw-final { line-height: 1.6; }
+.xw-final-title { font-weight: 600; }
+.xw-final-body { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.xw-final-meta { font-size: 11px; color: var(--accent); margin-top: 4px; }
+.xw-final-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+
 /* ========= 毛玻璃开关行 ========= */
 .glass-row { padding: 12px 2px 2px; }
 .glass-row .chip { width: 100%; text-align: left; }
