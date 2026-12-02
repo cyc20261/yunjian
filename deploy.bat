@@ -8,7 +8,7 @@ echo.
 rem 1) 刷新部署目录（排除 31MB 视频内核 / 本地工具 / 学习资料等）
 if exist _deploy rmdir /s /q _deploy
 mkdir _deploy\vendor\ffmpeg
-copy /y index.html app.js style.css video.js README.md _deploy\ >nul
+copy /y index.html app.js agent.js style.css video.js README.md _deploy\ >nul
 xcopy /e /i /y assets _deploy\assets >nul
 xcopy /e /i /y functions _deploy\functions >nul
 xcopy /e /i /y vendor\pptxgenjs _deploy\vendor\pptxgenjs >nul

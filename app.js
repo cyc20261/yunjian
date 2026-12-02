@@ -1055,12 +1055,14 @@ function switchTab(tab) {
   const isPrompts = tab === 'prompts';
   const isBatch = tab === 'batch';
   const isDefense = tab === 'defense';
-  document.querySelector('.workspace').classList.toggle('hidden', isVideo || isAudio || isPrompts || isBatch || isDefense);
+  const isAgent = tab === 'agent';
+  document.querySelector('.workspace').classList.toggle('hidden', isVideo || isAudio || isPrompts || isBatch || isDefense || isAgent);
   $('videoWorkspace').classList.toggle('hidden', !isVideo);
   $('audioWorkspace').classList.toggle('hidden', !isAudio);
   $('promptsWorkspace').classList.toggle('hidden', !isPrompts);
   $('batchWorkspace').classList.toggle('hidden', !isBatch);
   $('defenseWorkspace').classList.toggle('hidden', !isDefense);
+  $('agWorkspace').classList.toggle('hidden', !isAgent);
   if (isVideo) { renderVFiles(); renderVOps(); return; }
   if (isAudio) { auOnShow(); return; }
   if (isPrompts) { renderPromptCats(); renderPrompts(); return; }

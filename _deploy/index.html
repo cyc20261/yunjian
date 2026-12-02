@@ -37,6 +37,7 @@
 <main class="container">
 
   <nav class="tabs" id="tabs">
+    <button class="tab" data-tab="agent">🤖 自主工作流</button>
     <button class="tab active" data-tab="polish">🪄 润色</button>
     <button class="tab" data-tab="summary">📋 摘要</button>
     <button class="tab" data-tab="template">📑 模板</button>
@@ -603,6 +604,46 @@
     </div>
   </section>
 
+  <!-- ============ 自主工作流（Agent）工作区 ============ -->
+  <section id="agWorkspace" class="card ag-workspace hidden">
+    <div class="ag-head">
+      <div>
+        <h2>🤖 自主工作流 · 一句话交付</h2>
+        <p class="ag-sub">写下目标 → Agent 自主拆解步骤 → 逐个调用云笺工具 → 观察结果自动重试 → 汇总交付。演示模式全程本地、不耗次数。</p>
+      </div>
+      <span class="ag-pill">实验展示 · Agent 调度层</span>
+    </div>
+    <div class="ag-setup">
+      <div class="field">
+        <span class="field-label">目标（一句话即可）*</span>
+        <input id="agGoal" type="text" class="select" placeholder="例如：把这段录音做成答辩 PPT，并给出要点摘要" value="把这段课堂录音做成答辩PPT，先润色再提炼要点">
+      </div>
+      <div class="field">
+        <span class="field-label">素材（粘贴文本 / 转写稿）</span>
+        <textarea id="agSource" class="pk-edit-body" style="min-height:110px" placeholder="粘贴文稿、课堂录音转写稿或会议记录……也可以从主输入框带入"></textarea>
+        <div class="ag-setup-actions">
+          <button id="agFromMain" class="ghost-btn small" type="button">📥 从主输入框带入</button>
+          <button id="agClear" class="text-btn" type="button">清空</button>
+        </div>
+      </div>
+      <div class="ag-run-row">
+        <button id="agRunBtn" class="primary-btn">🚀 开始自主执行</button>
+        <button id="agStopBtn" class="danger-btn small hidden" type="button">⏹ 停止</button>
+        <span class="bt-hint">观察每一步的决策与结果；失败会自动换一种说法重试一次。所有内容仍只在本机浏览器处理。</span>
+      </div>
+    </div>
+    <div id="agPlan" class="ag-plan"></div>
+    <div id="agTimeline" class="ag-timeline"></div>
+    <div id="agDeliver" class="ag-deliver hidden">
+      <div class="ag-deliver-head"><b>📦 交付报告</b><span>全部步骤结果已汇总</span></div>
+      <textarea id="agReport" class="pk-edit-body" style="min-height:200px" readonly></textarea>
+      <div class="ag-deliver-actions">
+        <button id="agDownload" class="primary-btn small" type="button">⬇ 导出报告 .md</button>
+        <button id="agToPpt" class="ghost-btn small hidden" type="button">📊 打开 PPT 编辑器导出 .pptx</button>
+      </div>
+    </div>
+  </section>
+
     <footer class="foot">云笺 · 个人文稿全能助手 · 文本与历史记录仅保存在你本机浏览器中，请放心使用</footer>
 </main>
 
@@ -989,6 +1030,7 @@
 <div id="toast" class="toast"></div>
 
 <script src="app.js"></script>
+<script src="agent.js"></script>
 <script src="vendor/pptxgenjs/pptxgen.bundle.js"></script>
 <script src="vendor/ffmpeg/ffmpeg.js"></script>
 <script src="video.js"></script>
