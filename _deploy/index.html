@@ -609,7 +609,7 @@
     <div class="ag-head">
       <div>
         <h2>🤖 自主工作流 · 一句话交付</h2>
-        <p class="ag-sub">写下目标 → Agent 自主拆解步骤 → 逐个调用云笺工具 → 观察结果自动重试 → 汇总交付。演示模式全程本地、不耗次数。</p>
+        <p class="ag-sub">写下目标 → 模型自主决定调用哪个工具 → 执行工具并把结果回喂给模型 → 模型再决定下一步 → 自己交付。演示模式全程本地、不耗次数。</p>
       </div>
       <span class="ag-pill">实验展示 · Agent 调度层</span>
     </div>
@@ -629,7 +629,7 @@
       <div class="ag-run-row">
         <button id="agRunBtn" class="primary-btn">🚀 开始自主执行</button>
         <button id="agStopBtn" class="danger-btn small hidden" type="button">⏹ 停止</button>
-        <span class="bt-hint">观察每一步的决策与结果；失败会自动换一种说法重试一次。所有内容仍只在本机浏览器处理。</span>
+        <span class="bt-hint">每一步的「模型决策 → 工具调用 → 观察回喂」都显示在时间线里。演示模式用模拟决策展示完整闭环，配置 API Key 或本地模型后由真实模型决策。</span>
       </div>
     </div>
     <div id="agPlan" class="ag-plan"></div>
