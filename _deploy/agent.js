@@ -35,6 +35,7 @@ const AG_TOOL_SPEC = `
 - proofread_text   错别字 / 标点 / 语病审校。args: {"text":"@current"}
 - make_ppt         生成 PPT 大纲并写入 PPT 编辑器。args: {"text":"@current"}
 - make_srt         本地断句生成 SRT 字幕。args: {"text":"@current"}
+- generate_doc     从零生成一份文书（请假条/邮件/简历片段/汇报提纲/发言稿/通知等）。args: {"brief":"用户的需求描述"}
 - finish           结束并交付最终报告。args: {"report":"完整 Markdown 报告"}
 `;
 
@@ -58,6 +59,7 @@ const AG_TOOL_META = {
   proofread_text:  { name: '文稿审校',       icon: '✅', ai: true  },
   make_ppt:        { name: 'PPT 大纲',       icon: '📊', ai: true  },
   make_srt:        { name: '字幕拆句',       icon: '🎬', ai: false },
+  generate_doc:    { name: '文书生成',       icon: '📝', ai: true  },
   finish:          { name: '交付报告',       icon: '📦', ai: false },
 };
 
@@ -74,6 +76,7 @@ const AG_TOOL_SYS = {
   summarize_text: '你是信息提炼专家。请通读用户文稿，输出 5～8 条核心要点（每条一行、以「- 」开头），保留关键数据与结论，最后给一句话总结。',
   mindmap_text: '你是结构化梳理专家。请按 Markdown 标题层级（# / ## / -）把用户文稿整理成思维导图大纲，层级清晰、要点精炼，能直接导入 XMind。只输出大纲。',
   proofread_text: '你是中文审校专家。请检查用户文稿的错别字、标点、语病，用表格列出「原句 | 问题 | 建议」，最后给出修正后的完整文本。只输出报告。',
+  generate_doc: '你是文书写作专家。请根据用户的需求描述，直接生成一份可以拿来用的完整文书。要求：格式规范、语气得体、内容具体可操作；用户没提供但文书必需的信息，用【待补充：xxx】清晰标出；不要写"以下是"之类的前言，直接输出文书正文。',
 };
 
 /* ---------- 演示模式的本地模拟输出 ---------- */
@@ -84,6 +87,7 @@ function agDemo(tool, text) {
     case 'summarize_text': return `**（演示模式）要点摘要**\n\n- 核心主题：围绕「${head}……」展开\n- 关键信息 1：现状与问题\n- 关键信息 2：方法与论据\n- 结论：给出可执行的下一步`;
     case 'mindmap_text': return `# 文稿主题\n\n## 背景与问题\n- 行业现状\n- 核心痛点\n\n## 主要观点\n- 观点一：技术驱动\n- 观点二：以人为本\n\n## 结论与建议\n- 三条行动项`;
     case 'proofread_text': return `**（演示模式）审校报告**\n\n总评：整体流畅，发现 3 处待修正。\n\n| 原句 | 问题 | 建议 |\n| :--- | :--- | :--- |\n| 通过这次活动，使同学们深受教育 | 成分残缺 | 删去「使」 |\n| 基本上完全正确 | 用词矛盾 | 二选一 |\n| 研究方法包括问卷、访谈、数据分析…… | 标点误用 | 删去多余逗号 |`;
+    case 'generate_doc': return `**请假条**（演示模式）\n\n尊敬的【待补充：老师称谓】：\n\n您好！因【待补充：事由】，我需要请假【待补充：起止时间】，共计【待补充：天数】天。请假期间我会自行补上落下的课程与作业，如有紧急事宜可随时联系我。\n\n恳请批准！\n\n此致\n敬礼\n\n请假人：【待补充：姓名】\n【待补充：日期】\n\n（演示模式：接入真实 AI 后会按你的具体需求生成完整文书。）`;
     case 'make_ppt': return JSON.stringify([
       { title: '文稿主题汇报', points: ['汇报人：【你的名字】', '日期占位'], notes: '开场问好，一句话介绍主题。' },
       { title: '目录', points: ['背景与现状', '核心方法', '实践效果', '总结展望'], notes: '快速过一遍汇报结构。' },
@@ -114,11 +118,18 @@ async function agDecide(messages, signal, onUsage) {
     return agSimulateDecision(messages);
   }
   const sys = AG_DECIDE_SYS;
-  const user = messages.map(m => `${m.role === 'assistant' ? '【你的上一轮决策】' : '【工具观察】'}${m.content}`).join('\n\n');
-  const raw = await fetchChatText(sys, user.slice(0, 6000), signal, onUsage);
-  const obj = agExtractJSON(raw);
-  if (!obj || !obj.tool) throw new Error(`模型没有返回可解析的工具调用：${String(raw).slice(0, 120)}`);
-  return obj;
+  let lastRaw = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const user = messages.map(m => `${m.role === 'assistant' ? '【你的上一轮决策】' : '【工具观察】'}${m.content}`).join('\n\n')
+      + (attempt ? '\n\n【重要】你上一次的输出不是合法 JSON。请只输出一个 {"thought":...,"tool":...,"args":{...}} 对象，不要代码块、不要解释。' : '');
+    const raw = await fetchChatText(sys, user.slice(0, 6000), signal, onUsage);
+    lastRaw = raw;
+    const obj = agExtractJSON(raw);
+    if (obj && obj.tool && AG_TOOL_META[obj.tool]) return obj;
+  }
+  // 两次都解析失败：降级到本地模拟决策，保证流程不中断（并在界面标注）
+  AG.decisionFallback = true;
+  return agSimulateDecision(messages);
 }
 
 /* 根据目标与已执行历史生成下一条决策（纯展示用，工具调用轨迹仍逐轮产出） */
@@ -130,6 +141,10 @@ function agSimulateDecision(messages) {
     .map(m => (m.content.match(/【工具 (\w+)】/) || [])[1]).filter(Boolean);
   const has = (t) => done.includes(t);
   const ctxText = AG.ctx.text || '';
+
+  // 从零写文书：用户说的是「写个 XX」而不是「处理这段」
+  if (/^(写|帮我写|写一份|写个|来一份|生成一份|起草)/.test(goal.trim()) && !has('generate_doc'))
+    return { thought: '用户要的是从零创作一份文书，调用文书生成工具', tool: 'generate_doc', args: { brief: goal } };
 
   if (ctxText.length > 300 && !has('slim_text'))
     return { thought: '素材较长，先本地清理口水词与重复，减少后续 token 消耗', tool: 'slim_text', args: {} };
@@ -191,6 +206,17 @@ async function agInvoke(name, args, ctx, signal, onUsage) {
       try { slides = parseSlidesJSON(raw) || []; } catch (e) { slides = []; }
       if (slides.length) { PPT.slides = slides; renderPptEditor(); }
       return { out: slides.length ? `已生成 ${slides.length} 页大纲并写入 PPT 编辑器：\n\n${raw}` : raw, pptRaw: raw, local: false };
+    }
+    case 'generate_doc': {
+      const brief = (args && args.brief && args.brief !== '@current') ? String(args.brief) : String(text || '');
+      if (meta.ai) {
+        if (AG.modeTag === 'trial' && AG.aiUsed >= 1)
+          return { out: '（免费体验额度已用完，文书生成未执行。填入自己的 API Key 或切换本地模型即可完整执行。）', skipped: true };
+        AG.aiUsed++;
+      }
+      const out = await agChat(AG_TOOL_SYS.generate_doc, brief, signal, onUsage);
+      ctx.text = out;
+      return { out, local: false };
     }
     case 'polish_text':
     case 'summarize_text':

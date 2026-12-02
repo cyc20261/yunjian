@@ -42,16 +42,29 @@ function xwSayTool(icon, title, detail) {
   return xwSay(`<div class="xw-tool-msg"><div class="xw-tool-title">${icon} ${esc(title)}</div><div class="xw-tool-detail">${esc(detail || '')}</div></div>`);
 }
 
-/* ---------- 找素材：用户粘贴 > 主输入框 ---------- */
+/* ---------- 找素材：主输入框 > 消息里的正文 > 整句话 ----------
+ * 关键：不能再因为「消息太短」就停住——用户说一句想法也要能跑起来。
+ * 演示/体验模式下短文本同样能走完整工具链。 */
 function xwFindSource(q) {
-  // 用户在消息里直接贴了大段文本（换行或超过 120 字）就当素材
-  const pasted = q.split('\n').filter(l => l.trim()).join('\n');
-  if (pasted.length > 120 && pasted.split('\n').length > 2) {
-    return { goal: q.slice(0, 80), source: pasted };
-  }
   const main = (inputText.value || '').trim();
   if (main) return { goal: q, source: main };
-  return { goal: q, source: '' };
+
+  // 消息里带「：/:\n」分隔时，取分隔符之后的正文当素材
+  const m = q.match(/[:：]\s*([\s\S]{6,})/);
+  if (m) return { goal: q.slice(0, m.index), source: m[1].trim() };
+
+  // 消息里的换行正文（多行粘贴）
+  const lines = q.split('\n').filter(l => l.trim());
+  if (lines.length > 1 && q.replace(/\s/g, '').length > 20) {
+    return { goal: lines[0].slice(0, 80), source: lines.slice(1).join('\n') };
+  }
+
+  // 整句话当素材：去掉开头的命令性前缀，剩下的就是可处理文本
+  let body = q.replace(/^(帮我|请帮|麻烦|给我|请|帮我|你帮我|小云)[，,\s]*/, '')
+    .replace(/^(把|将)(这段|这|下面)?/, '')
+    .trim();
+  if (!body) body = q;
+  return { goal: q, source: body };
 }
 
 /* ---------- 工具任务主循环 ---------- */
